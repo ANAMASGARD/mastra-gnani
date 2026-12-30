@@ -7,10 +7,12 @@ import {
   type GnaniProvider,
   type GnaniProviderSettings,
   type GnaniRealtimeTranscriptionOptions,
+  type GnaniSpeakerEmbedding,
   type GnaniSpeechInput,
   type GnaniTimbreModelId,
   type GnaniTranscriptionModelId,
   type GnaniTranscriptionOptions,
+  type GnaniVoiceCloneOptions,
 } from 'gnani-ai';
 
 type SpeechSettings = Pick<
@@ -37,6 +39,7 @@ export type ConnectOptions = Pick<
 type Session = Awaited<ReturnType<GnaniProvider['stt']['realtime']['connect']>>;
 
 export interface SpeakOptions extends SpeechSettings {
+  speakerEmbedding?: GnaniSpeakerEmbedding;
   transport?: 'rest' | 'sse' | 'websocket';
   speaker?: string;
   abortSignal?: AbortSignal;
@@ -60,6 +63,16 @@ export class GnaniVoice extends MastraVoice<unknown, SpeakOptions, ListenOptions
     this.#client = createGnani(settings);
     this.#listening = listeningModel;
     this.#speech = speechModel;
+  }
+
+  /** Submit and resume long recordings with the same authenticated client. */
+  get batch(): GnaniProvider['stt']['batch'] {
+    return this.#client.stt.batch;
+  }
+
+  /** Only use reference audio authorized for cloning. Keep the result private. */
+  createEmbedding(input: GnaniVoiceCloneOptions): Promise<GnaniSpeakerEmbedding> {
+    return this.#client.tts.createEmbedding(input);
   }
 
   override async getListener() {
@@ -89,24 +102,31 @@ export class GnaniVoice extends MastraVoice<unknown, SpeakOptions, ListenOptions
     input: string | NodeJS.ReadableStream,
     options: SpeakOptions = {},
   ): Promise<Readable> {
-    const { speaker = this.speaker, abortSignal } = options;
+    const { speakerEmbedding, abortSignal } = options;
     abortSignal?.throwIfAborted();
     const { name, language, speed, outputFormat, audio_config } = this.#speech;
-    const voice = this.#client.tts
-      .supportedVoices(name)
-      .find((id) => id.toLowerCase() === speaker?.toLowerCase());
-    if (!voice) throw new RangeError(`Unknown speaker for ${name}. See getSpeakers().`);
-
     const request: GnaniSpeechInput = {
-      model: name,
+      model: speakerEmbedding ? 'vachana-vc-v1' : name,
       text: typeof input === 'string' ? input : await text(input),
-      voice,
-      language: options.language ?? language,
-      speed: options.speed ?? speed,
       outputFormat: options.outputFormat ?? outputFormat,
       audio_config: options.audio_config ?? audio_config,
       abortSignal,
     };
+    if (speakerEmbedding) {
+      if (options.speaker != null || options.language != null || options.speed != null) {
+        throw new Error('Cloned speech does not accept speaker, language or speed.');
+      }
+      request.speaker_embedding = speakerEmbedding;
+    } else {
+      const speaker = options.speaker ?? this.speaker;
+      const voice = this.#client.tts
+        .supportedVoices(name)
+        .find((id) => id.toLowerCase() === speaker?.toLowerCase());
+      if (!voice) throw new RangeError(`Unknown speaker for ${name}. See getSpeakers().`);
+      request.voice = voice;
+      request.language = options.language ?? language;
+      request.speed = options.speed ?? speed;
+    }
     if (options.transport === 'sse') {
       return Readable.fromWeb(await this.#client.tts.stream(request));
     }

@@ -118,11 +118,62 @@ Call `commit()` on the original provider. See [Prisma](https://docs.gnani.ai/api
 [Timbre SSE](https://docs.gnani.ai/api/TTS/tts-sse) and
 [Timbre WebSocket](https://docs.gnani.ai/api/TTS/tts-websocket) for protocol limits.
 
+## Batch transcription
+
+`voice.batch` uses the same client and credentials as the voice provider. It has separate
+[batch settings](https://docs.gnani.ai/api/STTBatch/Introduction) for long recordings.
+Use trusted server-side paths or named audio bytes. Check `failed` for partial results.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { GnaniBatchError, GnaniVoice } from 'mastra-gnani';
+
+const voice = new GnaniVoice();
+try {
+  const result = await voice.batch.transcribe({
+    files: [{ name: 'meeting.wav', data: await readFile('meeting.wav') }],
+    config: { model: 'prisma-v3.0', language_code: 'indic-auto' },
+  });
+  console.log(result.job.status, result.failed.length);
+} catch (error) {
+  if (error instanceof GnaniBatchError) {
+    // Save the job ID privately to resume without a second upload.
+    const status = await voice.batch.get(error.jobId);
+    console.error(status.status);
+  }
+  throw error;
+}
+```
+
+Named byte uploads are limited to 10 MiB per audio file. For larger recordings, use a
+trusted local path in Node or a supported HTTPS source. Keep signed download URLs private.
+
+**Verification limit** — In live tests, both batch models completed processing but
+the provider's storage returned HTTP 403 on transcript downloads. After access is restored,
+use `voice.batch.results(jobId)` to fetch the existing results.
+
+## Voice cloning
+
+Use only a synthetic reference or audio from a speaker who has agreed to this use.
+[Create an embedding](https://docs.gnani.ai/api/VC/voice-clone-embeddings) from a clear
+5–30 second WAV or MP3. Keep it private. Pass it directly to the provider for each utterance.
+
+```ts
+const speakerEmbedding = await voice.createEmbedding({ file: 'authorized.wav' });
+const speech = await voice.speak('Welcome back.', { speakerEmbedding });
+await pipeline(speech, createWriteStream('welcome.wav', { flags: 'wx' }));
+```
+
+Vachana VC v1 supports REST, SSE and WebSocket synthesis. The embedding determines
+the voice and language. Omit `speaker`, `language` and `speed` from that call.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). After building, `node scripts/live-voice.mjs`
 makes billable calls with synthetic speech on both model versions. Run `node scripts/live-streaming.mjs`
-for billable SSE and WebSocket round trips.
+for billable SSE and WebSocket round trips. The other billable checks are
+`node scripts/live-evon.mjs` for the agent and `node scripts/live-services.mjs` for
+voice cloning and both batch models. Live checks require `GNANI_API_KEY`.
 
 ## License
 
