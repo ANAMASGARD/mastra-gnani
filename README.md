@@ -1,3 +1,5 @@
+![Gnani AI × Mastra — The TypeScript agent framework](https://raw.githubusercontent.com/ANAMASGARD/mastra-gnani/main/docs/gnani-mastra-banner.png)
+
 # mastra-gnani
 
 Use Gnani AI for speech recognition, synthesis and text generation in a [Mastra](https://mastra.ai/) agent.
@@ -6,8 +8,7 @@ and uses [gnani-ai](https://github.com/ANAMASGARD/gnani-ai-sdk) for the provider
 
 ## Install
 
-Use one command after the first npm release. For a checkout, run `pnpm install --frozen-lockfile`
-and `pnpm build`. The examples use ESM and the public package entry point.
+Choose the command for your package manager. The examples use ESM and the public package entry point.
 
 ```sh
 npm install mastra-gnani @mastra/core@^1.91.0 zod@4
@@ -23,12 +24,12 @@ On Deno, allow the permissions needed by Mastra and the provider. For example,
 `deno run --allow-read --allow-env --allow-sys --allow-net=api.vachana.ai agent.ts`
 runs an in-memory voice agent. Add access to the output path when writing audio files.
 
-The [package check](CONTRIBUTING.md#test-the-package) installs an archive, compiles a TypeScript
+The [package check](https://github.com/ANAMASGARD/mastra-gnani/blob/main/CONTRIBUTING.md#test-the-package) installs an archive, compiles a TypeScript
 consumer and exercises a Mastra agent on npm, pnpm, Yarn Classic, Bun and Deno.
 
 ## Try the Next.js demo
 
-[Talk to Tara](demo/README.md) in Chrome using the local build. Ask a travel question,
+[Talk to Tara](https://github.com/ANAMASGARD/mastra-gnani/blob/main/demo/README.md) in Chrome using the local build. Ask a travel question,
 switch between English and Hindi, and replay the spoken answer. The server uses
 Prisma v3.0, Evon v3.5 and Timbre v3.0 with one `GNANI_API_KEY`. Requests are billable.
 
@@ -59,17 +60,17 @@ provider settings as `GnaniVoice`. You can also use [Mastra's built-in router](h
 with `model: 'gnani/evon-v3.5'` and an environment key. The SDK path supports
 [Evon](https://docs.gnani.ai/api/LLM/overview) provider options, including
 `providerOptions: { gnani: { enable_thinking: false } }` for short answers.
-See [the live example](scripts/live-evon.mjs) for `agent.stream()`, tool execution and Zod structured output.
+See [the live example](https://github.com/ANAMASGARD/mastra-gnani/blob/main/scripts/live-evon.mjs) for `agent.stream()`, tool execution and Zod structured output.
 
 ### Try an agent that uses a local tool
 
 Run `node scripts/live-inventory.mjs` after building with `GNANI_API_KEY` set. This billable
-demo uses both speech model generations. The [inventory agent](examples/inventory-agent.mjs)
+demo uses both speech model generations. The [inventory agent](https://github.com/ANAMASGARD/mastra-gnani/blob/main/examples/inventory-agent.mjs)
 hears two synthetic orders and calls a read-only stock tool before answering. The script checks
 both the tool result and the spoken reply. It expects 13 more notebooks for an order of
 30 with 17 in stock, and 32 more pencils for an order of 50 with 18 in stock.
 
-The demo uses REST by default. For a [batch run with webhooks](docs/batch-transcription.md#run-the-batch-voice-agent),
+The demo uses REST by default. For a [batch run with webhooks](https://github.com/ANAMASGARD/mastra-gnani/blob/main/docs/batch-transcription.md#run-the-batch-voice-agent),
 set up a dedicated HTTPS callback origin first.
 
 ## Listen and speak
@@ -177,7 +178,7 @@ models with HTTP 403. For existing jobs, retain the job ID and call `voice.batch
 after access returns. For new jobs, both models delivered the full text by webhook.
 Use `voice.batch.create()` with `callbackURL`, then `start()` and `wait()` to check job status.
 The high-level `transcribe()` still attempts a download even with a callback.
-See the [investigation and working example](docs/batch-transcription.md).
+See the [investigation and working example](https://github.com/ANAMASGARD/mastra-gnani/blob/main/docs/batch-transcription.md).
 
 ## Voice cloning
 
@@ -196,7 +197,8 @@ the voice and language. Omit `speaker`, `language` and `speed` from that call.
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). After building, `node scripts/live-voice.mjs`
+For a checkout, run `pnpm install --frozen-lockfile` and `pnpm build`.
+See [CONTRIBUTING.md](https://github.com/ANAMASGARD/mastra-gnani/blob/main/CONTRIBUTING.md). After building, `node scripts/live-voice.mjs`
 makes billable calls with synthetic speech on both model versions. Run `node scripts/live-streaming.mjs`
 for billable SSE and WebSocket round trips. The other billable checks are
 `node scripts/live-evon.mjs` for the agent and `node scripts/live-services.mjs` for
@@ -204,4 +206,4 @@ voice cloning and both batch models. Live checks require `GNANI_API_KEY`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/ANAMASGARD/mastra-gnani/blob/main/LICENSE)
