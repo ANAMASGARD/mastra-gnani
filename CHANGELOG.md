@@ -4,3 +4,4 @@
 
 - Add Prisma transcription and Timbre speech synthesis to Mastra agents (#33156)
 - Stream Prisma transcripts and Timbre audio over WebSockets and support Timbre SSE (#33156)
+- Use Evon v3.5 for agent replies, streaming, tools and structured output (#33156)

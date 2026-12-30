@@ -1,6 +1,6 @@
 # mastra-gnani
 
-Use Gnani AI for speech recognition and synthesis in a [Mastra](https://mastra.ai/) agent.
+Use Gnani AI for speech recognition, synthesis and text generation in a [Mastra](https://mastra.ai/) agent.
 This independent community package follows [Mastra issue #33156](https://github.com/mastra-ai/mastra/issues/33156)
 and uses [gnani-ai](https://github.com/ANAMASGARD/gnani-ai-sdk) for the provider API.
 
@@ -19,6 +19,35 @@ deno add npm:mastra-gnani npm:@mastra/core@^1.91.0 npm:zod@4
 
 Use Node.js 22.13+ or a runtime with Node stream support. Set `GNANI_API_KEY` in your
 server environment or pass `apiKey` to the constructor. Keep the key out of browser code.
+
+## Build a voice agent
+
+```ts
+import { Agent } from '@mastra/core/agent';
+import { evon, GnaniVoice } from 'mastra-gnani';
+
+const agent = new Agent({
+  id: 'assistant',
+  name: 'Assistant',
+  instructions: 'Answer briefly in the language of the question.',
+  model: evon(),
+  voice: new GnaniVoice(),
+});
+
+const answer = await agent.generate('भारत की राजधानी क्या है?');
+const audio = await agent.voice.speak(answer.text);
+```
+
+Run `node examples/voice-agent.mjs question.wav answer.wav` after building. It transcribes
+a short recording, answers with Evon v3.5 and writes a new WAV file. These calls are billable.
+Allow for [service rate limits](https://docs.gnani.ai/resources/limits-and-billing) when chaining requests.
+
+`evon({ apiKey })` uses the Gnani SDK's `X-API-Key-ID` authentication and accepts the same
+provider settings as `GnaniVoice`. You can also use [Mastra's built-in router](https://mastra.ai/models/providers/gnani)
+with `model: 'gnani/evon-v3.5'` and an environment key. The SDK path supports
+[Evon](https://docs.gnani.ai/api/LLM/overview) provider options, including
+`providerOptions: { gnani: { enable_thinking: false } }` for short answers.
+See [the live example](scripts/live-evon.mjs) for `agent.stream()`, tool execution and Zod structured output.
 
 ## Listen and speak
 

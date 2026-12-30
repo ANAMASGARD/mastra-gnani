@@ -1,3 +1,4 @@
+export { evon } from './evon.js';
 export {
   type ConnectOptions,
   GnaniVoice,
