@@ -21,12 +21,18 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.8
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
       typescript:
         specifier: ^6
         version: 6.0.3
       vitest:
         specifier: ^4
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(yaml@2.9.1))
+      ws:
+        specifier: ^8.23.4
+        version: 8.23.4
       zod:
         specifier: ^4
         version: 4.6.7
@@ -385,6 +391,9 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@vercel/cli-config@0.6.1':
     resolution: {integrity: sha512-2hW9CjHi0Ry+94F6BKIqVJg3s5X9Pe80AOHns3lNHaM3R/GLh5xVsOi0sY2uo97Vd6F50OmKaYKYt12BdMF5Ww==}
@@ -1466,6 +1475,10 @@ snapshots:
       undici-types: 6.21.0
 
   '@types/unist@3.0.3': {}
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.20.8
 
   '@vercel/cli-config@0.6.1':
     dependencies:

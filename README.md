@@ -54,10 +54,46 @@ Timbre v3.0 defaults to Shivani. Use `speechModel: { name: 'timbre-v2.5' }` for 
 Each model has its own [speaker list and options](https://docs.gnani.ai/api/introduction/capability-matrix).
 Per-call settings override constructor defaults. Both methods accept `abortSignal`.
 
+## Realtime voice
+
+Set `transport` to `'sse'` or `'websocket'` for incremental Timbre output. Each call reads one
+complete utterance and returns a Node stream of raw PCM by default. Consume or destroy the
+stream to release its connection. A WebSocket lasts for one synthesis.
+
+Prisma uses a persistent WebSocket. Send mono, little-endian PCM16, without a WAV header.
+The SDK paces frames at the selected sample rate. Wait for the final `writing` event after
+`commit()` before closing. The example runs one short utterance.
+
+```ts
+const signal = AbortSignal.timeout(45_000);
+const transcript = new Promise<string>((resolve, reject) => {
+  voice.on('writing', ({ text }) => resolve(text));
+  voice.on('error', ({ message }) => reject(new Error(message)));
+});
+const pcm = await voice.speak('Welcome to Delhi.', {
+  transport: 'sse', outputFormat: 'raw', audio_config: { sample_rate: 16000 }, abortSignal: signal,
+});
+try {
+  await voice.connect({ sampleRate: 16000, abortSignal: signal });
+  await voice.send(pcm);
+  await voice.commit();
+  console.log(await transcript);
+} finally {
+  pcm.destroy();
+  voice.close();
+}
+```
+
+Use `new CompositeVoice({ realtime: voice })` to forward Mastra realtime methods.
+Call `commit()` on the original provider. See [Prisma](https://docs.gnani.ai/api/STT/stt-websocket),
+[Timbre SSE](https://docs.gnani.ai/api/TTS/tts-sse) and
+[Timbre WebSocket](https://docs.gnani.ai/api/TTS/tts-websocket) for protocol limits.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). After building, `node scripts/live-voice.mjs`
-makes billable calls with synthetic speech on both model versions.
+makes billable calls with synthetic speech on both model versions. Run `node scripts/live-streaming.mjs`
+for billable SSE and WebSocket round trips.
 
 ## License
 

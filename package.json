@@ -48,8 +48,10 @@
     "@biomejs/biome": "^2",
     "@mastra/core": "1.91.0",
     "@types/node": "^22",
+    "@types/ws": "^8.18.2",
     "typescript": "^6",
     "vitest": "^4",
+    "ws": "^8.23.4",
     "zod": "^4"
   }
 }

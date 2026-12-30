@@ -1,4 +1,5 @@
 export {
+  type ConnectOptions,
   GnaniVoice,
   type GnaniVoiceConfig,
   type ListenOptions,
