@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { CompositeVoice } from '@mastra/core/voice';
 import { expect, it, onTestFinished, vi } from 'vitest';
@@ -138,4 +138,22 @@ it.each(['finish', 'cancel'])('closes the speech socket on %s', async (mode) => 
     audio.destroy();
   }
   await closed;
+});
+
+it('releases a pending PCM stream when the session closes', async () => {
+  const { server, voice } = await fixture();
+  server.on('connection', (socket) =>
+    socket.send(JSON.stringify({ type: 'connected', config: {} })),
+  );
+  await voice.connect();
+  const input = new PassThrough();
+  const sending = voice.send(input);
+  voice.close();
+  try {
+    expect(input.destroyed).toBe(true);
+    await expect(sending).rejects.toMatchObject({ name: 'AbortError' });
+  } finally {
+    input.destroy();
+    await Promise.allSettled([sending]);
+  }
 });

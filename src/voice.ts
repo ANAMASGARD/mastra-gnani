@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { Readable } from 'node:stream';
+import { addAbortSignal, Readable } from 'node:stream';
 import { buffer, text } from 'node:stream/consumers';
 import { MastraVoice, type VoiceEventMap } from '@mastra/core/voice';
 import {
@@ -88,6 +88,7 @@ export class GnaniVoice extends MastraVoice<unknown, SpeakOptions, ListenOptions
     { filename, options, abortSignal }: ListenOptions = {},
   ): Promise<string> {
     abortSignal?.throwIfAborted();
+    if (abortSignal && input instanceof Readable) addAbortSignal(abortSignal, input);
     const result = await this.#client.stt.transcribe({
       model: this.#listening.name,
       file: input instanceof Uint8Array ? input : await buffer(input),
@@ -104,6 +105,7 @@ export class GnaniVoice extends MastraVoice<unknown, SpeakOptions, ListenOptions
   ): Promise<Readable> {
     const { speakerEmbedding, abortSignal } = options;
     abortSignal?.throwIfAborted();
+    if (abortSignal && input instanceof Readable) addAbortSignal(abortSignal, input);
     const { name, language, speed, outputFormat, audio_config } = this.#speech;
     const request: GnaniSpeechInput = {
       model: speakerEmbedding ? 'vachana-vc-v1' : name,
@@ -206,6 +208,7 @@ export class GnaniVoice extends MastraVoice<unknown, SpeakOptions, ListenOptions
     if (ArrayBuffer.isView(audio)) {
       return session.sendAudio(new Uint8Array(audio.buffer, audio.byteOffset, audio.byteLength));
     }
+    if (this.#lifetime && audio instanceof Readable) addAbortSignal(this.#lifetime.signal, audio);
     for await (const chunk of audio) {
       if (!(chunk instanceof Uint8Array)) throw new TypeError('Expected PCM bytes.');
       await session.sendAudio(chunk);

@@ -1,4 +1,4 @@
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { Agent } from '@mastra/core/agent';
 import { CompositeVoice } from '@mastra/core/voice';
@@ -107,4 +107,21 @@ it('propagates authentication and provider errors', async () => {
     fetch: async () => Response.json({ message: 'Permission denied' }, { status: 403 }),
   });
   await expect(voice.speak('hello')).rejects.toThrow('Permission denied');
+});
+
+it.each(['listen', 'speak'] as const)('cancels %s while waiting for input', async (method) => {
+  const fetch = vi.fn();
+  const voice = new GnaniVoice({ apiKey: 'offline', fetch });
+  const input = new PassThrough();
+  const controller = new AbortController();
+  const result = voice[method](input, { abortSignal: controller.signal });
+  controller.abort();
+  try {
+    expect(input.destroyed).toBe(true);
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    input.destroy();
+    await Promise.allSettled([result]);
+  }
 });

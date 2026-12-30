@@ -88,6 +88,7 @@ Prisma v3.0 defaults to automatic language detection and accepts hints such as
 Timbre v3.0 defaults to Shivani. Use `speechModel: { name: 'timbre-v2.5' }` for Kaveri.
 Each model has its own [speaker list and options](https://docs.gnani.ai/api/introduction/capability-matrix).
 Per-call settings override constructor defaults. Both methods accept `abortSignal`.
+Cancelling destroys a pending Node readable. Closing a realtime session also stops its active audio input.
 
 ## Realtime voice
 
