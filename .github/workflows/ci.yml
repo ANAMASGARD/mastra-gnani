@@ -20,6 +20,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Check and build the Next.js demo
+        if: matrix.node == 24
+        working-directory: demo
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm build
 
   package:
     runs-on: ubuntu-latest

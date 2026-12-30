@@ -9,3 +9,4 @@
 - Verify the packaged agent with npm, pnpm, Yarn, Bun and Deno (#33156)
 - Stop waiting for audio or text input when a request is cancelled (#33156)
 - Show how to run a voice agent with Prisma batch webhooks and a local stock tool (#33156)
+- Add a Next.js voice agent with English and Hindi conversation and replay (#33156)

@@ -16,3 +16,6 @@ coverage/
 recordings/
 embeddings/
 .DS_Store
+
+demo/.next/
+demo/next-env.d.ts

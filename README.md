@@ -26,6 +26,12 @@ runs an in-memory voice agent. Add access to the output path when writing audio 
 The [package check](CONTRIBUTING.md#test-the-package) installs an archive, compiles a TypeScript
 consumer and exercises a Mastra agent on npm, pnpm, Yarn Classic, Bun and Deno.
 
+## Try the Next.js demo
+
+[Talk to Tara](demo/README.md) in Chrome using the local build. Ask a travel question,
+switch between English and Hindi, and replay the spoken answer. The server uses
+Prisma v3.0, Evon v3.5 and Timbre v3.0 with one `GNANI_API_KEY`. Requests are billable.
+
 ## Build a voice agent
 
 ```ts
