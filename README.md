@@ -19,6 +19,12 @@ deno add npm:mastra-gnani npm:@mastra/core@^1.91.0 npm:zod@4
 
 Use Node.js 22.13+ or a runtime with Node stream support. Set `GNANI_API_KEY` in your
 server environment or pass `apiKey` to the constructor. Keep the key out of browser code.
+On Deno, allow the permissions needed by Mastra and the provider. For example,
+`deno run --allow-read --allow-env --allow-sys --allow-net=api.vachana.ai agent.ts`
+runs an in-memory voice agent. Add access to the output path when writing audio files.
+
+The [package check](CONTRIBUTING.md#test-the-package) installs an archive, compiles a TypeScript
+consumer and exercises a Mastra agent on npm, pnpm, Yarn Classic, Bun and Deno.
 
 ## Build a voice agent
 

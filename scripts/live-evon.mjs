@@ -14,7 +14,7 @@ const model = evon({ timeoutMs: 45000 });
 const agent = new Agent({
   id: 'voice',
   name: 'Voice assistant',
-  instructions: 'Answer in a few words, without explanation.',
+  instructions: 'Answer in English in a few words, without explanation.',
   voice: new GnaniVoice({ maxRetries: 0, timeoutMs: 30000 }),
   model,
 });
@@ -25,7 +25,7 @@ const question = await agent.voice.listen(audio);
 assert.match(question, /india/i);
 await wait(1200);
 const answer = await agent.generate(question, settings);
-assert.match(answer.text, /delhi/i);
+assert.match(answer.text, /delhi|दिल्ली/i);
 await wait(1200);
 const speech = await buffer(await agent.voice.speak(answer.text));
 assert.equal(speech.toString('ascii', 0, 4), 'RIFF');
@@ -36,7 +36,7 @@ await wait(1200);
 const stream = await agent.stream('Which planet is called the red planet?', settings);
 let text = '';
 for await (const token of stream.textStream) text += token;
-assert.match(text, /mars/i);
+assert.match(text, /mars|मंगल/i);
 console.log('Evon streamed text', text);
 
 await wait(1200);
