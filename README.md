@@ -55,6 +55,17 @@ with `model: 'gnani/evon-v3.5'` and an environment key. The SDK path supports
 `providerOptions: { gnani: { enable_thinking: false } }` for short answers.
 See [the live example](scripts/live-evon.mjs) for `agent.stream()`, tool execution and Zod structured output.
 
+### Try an agent that uses a local tool
+
+Run `node scripts/live-inventory.mjs` after building with `GNANI_API_KEY` set. This billable
+demo uses both speech model generations. The [inventory agent](examples/inventory-agent.mjs)
+hears two synthetic orders and calls a read-only stock tool before answering. The script checks
+both the tool result and the spoken reply. It expects 13 more notebooks for an order of
+30 with 17 in stock, and 32 more pencils for an order of 50 with 18 in stock.
+
+The demo uses REST by default. For a [batch run with webhooks](docs/batch-transcription.md#run-the-batch-voice-agent),
+set up a dedicated HTTPS callback origin first.
+
 ## Listen and speak
 
 ```ts
@@ -155,9 +166,12 @@ try {
 Named byte uploads are limited to 10 MiB per audio file. For larger recordings, use a
 trusted local path in Node or a supported HTTPS source. Keep signed download URLs private.
 
-**Verification limit** — In live tests, both batch models completed processing but
-the provider's storage returned HTTP 403 on transcript downloads. After access is restored,
-use `voice.batch.results(jobId)` to fetch the existing results.
+**Batch delivery** — During testing, Gnani's S3 policy denied transcript downloads for both
+models with HTTP 403. For existing jobs, retain the job ID and call `voice.batch.results(jobId)`
+after access returns. For new jobs, both models delivered the full text by webhook.
+Use `voice.batch.create()` with `callbackURL`, then `start()` and `wait()` to check job status.
+The high-level `transcribe()` still attempts a download even with a callback.
+See the [investigation and working example](docs/batch-transcription.md).
 
 ## Voice cloning
 
